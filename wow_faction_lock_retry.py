@@ -29,6 +29,8 @@ LOG = os.path.join(HERE, "log.txt")
 STOP = os.path.join(HERE, "STOP")
 IS_MAC = sys.platform == "darwin"
 IS_WIN = sys.platform.startswith("win")
+# Window title (Windows) / app name (macOS) to look for. Override only for testing.
+WOW_NAME = os.environ.get("WOW_WINDOW_NAME", "World of Warcraft")
 
 # Search boxes as fractions of WoW's window (left, top, right, bottom).
 # Measured at 2560x1440; WoW keeps this UI in the same place relative to the window.
@@ -71,7 +73,7 @@ if IS_WIN:
                 n = user32.GetWindowTextLengthW(hwnd)
                 buf = ctypes.create_unicode_buffer(n + 1)
                 user32.GetWindowTextW(hwnd, buf, n + 1)
-                if buf.value.startswith("World of Warcraft"):
+                if buf.value.startswith(WOW_NAME):
                     found.append(hwnd)
             return True
 
@@ -117,7 +119,7 @@ elif IS_MAC:
         best = None
         for w in wins:
             owner = w.get("kCGWindowOwnerName", "") or ""
-            if not owner.startswith("World of Warcraft") or w.get("kCGWindowLayer", 0) != 0:
+            if not owner.startswith(WOW_NAME) or w.get("kCGWindowLayer", 0) != 0:
                 continue
             b = w["kCGWindowBounds"]
             box = (int(b["X"]), int(b["Y"]), int(b["Width"]), int(b["Height"]))
@@ -135,7 +137,7 @@ elif IS_MAC:
         return best
 
     def focus_wow():
-        for name in ("World of Warcraft", "World of Warcraft Classic"):
+        for name in dict.fromkeys((WOW_NAME, "World of Warcraft", "World of Warcraft Classic")):
             r = subprocess.run(["osascript", "-e", f'tell application "{name}" to activate'],
                                capture_output=True)
             if r.returncode == 0:
