@@ -122,6 +122,20 @@ Windows display scaling (125 %, 150 %) is handled: the script asks Windows for r
 - **macOS: nothing gets clicked**: Accessibility permission is missing.
 - **"WoW is not running"**: the script looks for a window whose title (Windows) or app name (macOS) starts with "World of Warcraft".
 
+## Tests
+
+```
+python tests/test_finder.py
+```
+
+draws fake create screens at 10 resolutions (1280×720 up to 5120×2880, including Mac sizes and an ultrawide) and checks the button finder: 90 checks, no game needed, nothing clicked.
+
+On a Mac, this checks the real window, focus, screenshot, Retina and click code, with TextEdit standing in for WoW (it opens and closes TextEdit and moves the mouse once):
+
+```
+WOW_WINDOW_NAME=TextEdit python3 tests/mac_window_check.py
+```
+
 ## Note
 
 This only clicks the game's own buttons, the same way you would by hand, at a slow pace. Whether automated clicking is allowed is up to the rules of the server you play on. Use it at your own risk.
